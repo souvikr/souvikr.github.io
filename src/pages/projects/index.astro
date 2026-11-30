@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../lib/projects';
+
+const projects = await getProjects();
+const kinds = [...new Set(projects.map((p) => p.data.kind))];
+---
+<Base
+  title="Work"
+  description="Case studies, open-source projects, a course and research by Souvik Roy: AI agents, MCP servers, LLM evals and data systems for financial markets."
+>
+  <PageHeader
+    label={`Work · ${projects.length} projects`}
+    title="Agents, pipelines and experiments."
+    lede="Client work is described with the numbers it moved and without proprietary detail. Everything marked open source has a public repository you can run."
+  />
+
+  <div class="wrap listing">
+    {kinds.map((kind) => (
+      <section>
+        <h2 class="label group reveal">{kind}</h2>
+        <div class="grid">
+          {projects.filter((p) => p.data.kind === kind).map((project) => <ProjectCard project={project} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .listing { display: grid; gap: clamp(3rem, 6vw, 4.5rem); padding-bottom: var(--section); }
+  .group { padding-top: 1.1rem; border-top: 1px solid var(--line); margin-bottom: 1.5rem; }
+  .grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 48rem) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>

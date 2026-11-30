@@ -1,0 +1,42 @@
+---
+/**
+ * A page section with a numbered label in the left column and content on the right.
+ * Usage: <Section id="work" num="02" label="Work" title="Selected work"> ... </Section>
+ */
+interface Props {
+  id?: string;
+  num?: string;
+  label: string;
+  title?: string;
+  intro?: string;
+  band?: boolean;
+}
+const { id, num, label, title, intro, band = false } = Astro.props;
+---
+<section id={id} class:list={['section', { band }]}>
+  <div class="wrap grid">
+    <div class="side">
+      <p class="label reveal">{num && <span class="num">{num}</span>}{label}</p>
+    </div>
+    <div class="main">
+      {title && <h2 class="display h2 reveal">{title}</h2>}
+      {intro && <p class="lede intro reveal">{intro}</p>}
+      <div class:list={['body', { 'body--spaced': title || intro }]}>
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section { padding-block: var(--section); }
+  .section:not(.band) + .section:not(.band) { padding-top: 0; }
+  .grid { display: grid; gap: 1.25rem 2rem; grid-template-columns: minmax(0, 1fr); }
+  .num { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 0.75em; }
+  .intro { margin-top: 1.1rem; }
+  .body--spaced { margin-top: clamp(2rem, 4vw, 3.25rem); }
+  @media (min-width: 62rem) {
+    .grid { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
+    .side .label { position: sticky; top: 6rem; padding-top: 0.9rem; }
+  }
+</style>

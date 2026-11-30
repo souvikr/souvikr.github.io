@@ -1,0 +1,110 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import { getProjects } from '../../lib/projects';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const meta = [data.kind, data.context, data.period].filter(Boolean);
+---
+<Base title={data.title} description={data.summary} type="article">
+  <article>
+    <header class="head">
+      <div class="wrap">
+        <a class="back label" href="/projects/"><Arrow dir="left" /> All work</a>
+        <p class="label meta reveal">{meta.join(' · ')}</p>
+        <h1 class="display title reveal">{data.title}</h1>
+        <p class="lede reveal">{data.summary}</p>
+        {(data.repo || data.link) && (
+          <div class="actions reveal">
+            {data.repo && <a class="btn btn--solid" href={data.repo}>View on GitHub <Arrow /></a>}
+            {data.link && <a class="btn btn--ghost" href={data.link.href}>{data.link.label} <Arrow /></a>}
+          </div>
+        )}
+        {data.metrics.length > 0 && (
+          <dl class="stats metrics">
+            {data.metrics.map((m, i) => (
+              <div class="stat reveal" style={`--delay:${i * 70}ms`}>
+                <dt class="stat__value">{m.value}</dt>
+                <dd class="stat__label">{m.label}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </header>
+
+    <div class="wrap body">
+      <aside class="aside">
+        {data.stack.length > 0 && (
+          <div>
+            <p class="label">Stack</p>
+            <ul class="chips">{data.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+          </div>
+        )}
+        {data.context && (
+          <div>
+            <p class="label">Context</p>
+            <p>{data.context}</p>
+          </div>
+        )}
+        <div>
+          <p class="label">When</p>
+          <p>{data.period}</p>
+        </div>
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <nav class="next" aria-label="More work">
+    <div class="wrap">
+      <a class="next__link" href={`/projects/${next.id}/`}>
+        <span class="label">Next · {next.data.kind}</span>
+        <span class="display next__title">{next.data.title} <Arrow dir="right" /></span>
+      </a>
+      <p class="muted">Want something like this built, or taught to your team? <a class="link" href={site.links.calendar}>Book a call</a>.</p>
+    </div>
+  </nav>
+</Base>
+
+<style>
+  .head { padding-top: clamp(2rem, 5vw, 4rem); }
+  .back { display: inline-flex; align-items: center; gap: 0.5rem; transition: color 0.2s; }
+  .back:hover { color: var(--ink); }
+  .meta { margin-top: clamp(2rem, 5vw, 3.5rem); color: var(--accent-ink); }
+  .title { margin-top: 1rem; font-size: clamp(2.2rem, 5vw, 3.75rem); max-width: 18em; }
+  .lede { margin-top: 1.5rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .metrics { margin-top: clamp(2.5rem, 5vw, 4rem); }
+
+  .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: clamp(2.5rem, 6vw, 5rem) var(--section); }
+  .aside { display: grid; gap: 1.5rem; align-content: start; font-size: 0.96rem; }
+  .aside .label { margin-bottom: 0.6rem; }
+  @media (min-width: 62rem) {
+    .body { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 2rem; }
+    .aside { position: sticky; top: 6rem; align-self: start; padding-right: 2rem; }
+  }
+  .prose :global(> :first-child) { margin-top: 0; }
+
+  .next { border-top: 1px solid var(--line); padding-block: clamp(3rem, 7vw, 5rem); }
+  .next__link { display: grid; gap: 0.8rem; }
+  .next__title { font-size: clamp(1.7rem, 3.6vw, 2.6rem); line-height: 1.1; display: inline; }
+  .next__title :global(svg) { display: inline; width: 0.6em; height: 0.6em; margin-left: 0.2em; transition: translate 0.3s var(--ease); }
+  .next__link:hover .next__title { color: var(--accent-ink); }
+  .next__link:hover :global(svg) { translate: 6px 0; }
+  .next p { margin-top: 2rem; }
+</style>

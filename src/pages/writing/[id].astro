@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import { getPosts } from '../../lib/projects';
+import { longDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  // Posts with an `external` link point elsewhere and get no page of their own.
+  return posts.filter((post) => !post.data.external).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<Base title={post.data.title} description={post.data.description} type="article">
+  <article class="wrap post">
+    <a class="back label" href="/writing/"><Arrow dir="left" /> All writing</a>
+    <p class="label meta">{longDate(post.data.date)}</p>
+    <h1 class="display title">{post.data.title}</h1>
+    <p class="lede">{post.data.description}</p>
+    <div class="prose">
+      <Content />
+    </div>
+    {post.data.tags.length > 0 && <ul class="chips">{post.data.tags.map((tag) => <li class="chip">{tag}</li>)}</ul>}
+  </article>
+</Base>
+
+<style>
+  .post { max-width: 50rem; padding-block: clamp(2rem, 5vw, 4rem) var(--section); }
+  .back { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .back:hover { color: var(--ink); }
+  .meta { margin-top: clamp(2rem, 5vw, 3.5rem); color: var(--accent-ink); }
+  .title { margin-top: 1rem; font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
+  .lede { margin-top: 1.25rem; }
+  .prose { margin-top: clamp(2rem, 5vw, 3.5rem); }
+  .chips { margin-top: 3rem; }
+</style>

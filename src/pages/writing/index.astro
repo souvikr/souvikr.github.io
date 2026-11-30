@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Arrow from '../../components/Arrow.astro';
+import { getPosts } from '../../lib/projects';
+import { longDate } from '../../lib/format';
+import { site, audience } from '../../data/site';
+
+const posts = await getPosts();
+---
+<Base title="Writing" description="Notes by Souvik Roy on AI agents, engineering practice and teaching.">
+  <PageHeader label="Writing" title="Notes on agents, engineering and teaching." lede={audience.body} />
+
+  <div class="wrap list">
+    {posts.length > 0 ? (
+      <ul>
+        {posts.map((post) => (
+          <li class="reveal">
+            <a href={post.data.external ?? `/writing/${post.id}/`}>
+              <span class="label">{longDate(post.data.date)}{post.data.external && ' · External'}</span>
+              <span class="display h3">{post.data.title}</span>
+              <span class="muted">{post.data.description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty reveal">
+        Long-form posts will live here. For now, the writing happens on
+        <a class="link" href={site.links.linkedin}>LinkedIn</a>.
+      </p>
+    )}
+    <div class="actions reveal">
+      <a class="btn btn--ghost" href={site.links.linkedin}>Follow on LinkedIn <Arrow /></a>
+      {posts.length > 0 && <a class="btn btn--ghost" href="/rss.xml">RSS feed</a>}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .list { padding-bottom: var(--section); }
+  li a { display: grid; gap: 0.45rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
+  li a:hover .h3 { color: var(--accent-ink); }
+  .empty { padding-block: 1.6rem; border-top: 1px solid var(--line); font-size: 1.1rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+</style>

@@ -1,0 +1,21 @@
+---
+/** Title block used at the top of inner pages. */
+interface Props { label: string; title?: string; lede?: string }
+const { label, title, lede } = Astro.props;
+---
+<header class="page-header">
+  <div class="wrap">
+    <p class="label reveal">{label}</p>
+    <div class="reveal title">
+      <slot name="title">{title && <h1 class="display h1">{title}</h1>}</slot>
+    </div>
+    {lede && <p class="lede reveal">{lede}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header { padding-top: clamp(3rem, 7vw, 6rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .title { margin-top: 1.25rem; max-width: 60rem; }
+  .lede { margin-top: 1.5rem; }
+</style>

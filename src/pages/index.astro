@@ -1,0 +1,373 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Headline from '../components/Headline.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Arrow from '../components/Arrow.astro';
+import photo from '../assets/headshot.jpg';
+import { site, hero, stats, modes, audience, beyond } from '../data/site';
+import { experience, education, recognition, certifications, skills } from '../data/experience';
+import { teaching, formats } from '../data/teaching';
+import { getProjects, getPosts } from '../lib/projects';
+import { period, longDate } from '../lib/format';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
+const [lead, ...rest] = featured;
+const posts = (await getPosts()).slice(0, 3);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  image: new URL(site.socialImage, site.url).href,
+  email: `mailto:${site.email}`,
+  jobTitle: 'AI Engineer and Educator',
+  description: site.description,
+  worksFor: { '@type': 'Organization', name: 'Standard Chartered' },
+  alumniOf: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school })),
+  knowsAbout: ['AI agents', 'Model Context Protocol', 'LLM evaluation', 'Reference data', 'Transaction reporting', 'AI training'],
+  sameAs: [site.links.linkedin, site.links.github, site.links.youtube, site.links.instagram],
+};
+---
+<Base schema={schema}>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__text">
+        <p class="label reveal">{hero.eyebrow}</p>
+        <div class="hero__head reveal">
+          <Headline parts={hero.headline} class="h1" />
+          <Image
+            class="hero__photo"
+            src={photo}
+            alt="Portrait of Souvik Roy"
+            widths={[120, 180, 280, 420, 560]}
+            sizes="(min-width: 48rem) 17rem, 6rem"
+            loading="eager"
+            fetchpriority="high"
+            quality={74}
+          />
+        </div>
+        <p class="lede reveal">{hero.lede}</p>
+        <div class="actions reveal">
+          <a class="btn btn--solid" href={site.links.calendar}>Book a call <Arrow /></a>
+          <a class="btn btn--ghost" href="/projects/">See the work <Arrow dir="right" /></a>
+          <a class="link" href={site.resume}>Résumé (PDF)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="now reveal">
+        <p class="label">Now</p>
+        <ul>
+          {hero.now.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <dl class="stats stats--four">
+        {stats.map((s, i) => (
+          <div class="stat reveal" style={`--delay:${i * 70}ms`}>
+            <dt class="stat__value">{s.value}</dt>
+            <dd class="stat__label">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- What I do -->
+  <Section num="01" label="What I do" title="Half engineer, half teacher. The halves feed each other.">
+    <div class="modes">
+      {modes.map((mode) => (
+        <article class="mode reveal">
+          <h3 class:list={['display', 'mode__title', { 'accent-text': mode.key === 'teach' }]}>{mode.title}</h3>
+          <p class="mode__summary">{mode.summary}</p>
+          <ol class="mode__points">
+            {mode.points.map((point) => <li>{point}</li>)}
+          </ol>
+          <a class="link" href={mode.cta.href}>{mode.cta.label}</a>
+        </article>
+      ))}
+    </div>
+  </Section>
+
+  <!-- Work -->
+  <Section id="work" num="02" label="Selected work" title="Things I have built, with the numbers they moved.">
+    <div class="work">
+      {lead && <ProjectCard project={lead} large />}
+      <div class="work__grid">
+        {rest.map((project) => <ProjectCard project={project} />)}
+      </div>
+      <p class="more reveal"><a class="btn btn--ghost" href="/projects/">All {projects.length} projects <Arrow dir="right" /></a></p>
+    </div>
+  </Section>
+
+  <!-- Experience -->
+  <Section id="experience" num="03" label="Experience" title="Six years inside financial markets.">
+    <ol class="roles">
+      {experience.map((role) => (
+        <li class="role reveal">
+          <p class="label role__when">{period(role.start, role.end)}</p>
+          <div class="role__body">
+            <h3 class="role__title">{role.role}</h3>
+            <p class="role__org">
+              {role.org}{role.client && <> · Client: {role.client}</>}
+              <span class="muted"> · {role.location}</span>
+            </p>
+            <p class="role__summary">{role.summary}</p>
+            <ul class="role__list">
+              {role.highlights.slice(0, 3).map((h) => <li>{h}</li>)}
+            </ul>
+            {role.highlights.length > 3 && (
+              <details>
+                <summary>{role.highlights.length - 3} more</summary>
+                <ul class="role__list">
+                  {role.highlights.slice(3).map((h) => <li>{h}</li>)}
+                </ul>
+              </details>
+            )}
+            {role.stack && <ul class="chips">{role.stack.map((s) => <li class="chip">{s}</li>)}</ul>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <!-- Teaching -->
+  <Section id="teaching" num="04" label="Teaching" band>
+    <Headline as="h2" parts={teaching.headline} class="h2 reveal" />
+    <p class="lede teach__lede reveal">{teaching.lede}</p>
+    <dl class="stats stats--four teach__stats">
+      {teaching.stats.map((s, i) => (
+        <div class="stat reveal" style={`--delay:${i * 70}ms`}>
+          <dt class="stat__value">{s.value}</dt>
+          <dd class="stat__label">{s.label}</dd>
+        </div>
+      ))}
+    </dl>
+    <ul class="formats">
+      {formats.map((f) => (
+        <li class="format reveal">
+          <p class="label">{f.format}</p>
+          <h3 class="display h3">{f.title}</h3>
+          <p class="muted">{f.proof}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="actions reveal">
+      <a class="btn btn--solid" href="/teaching/">How I teach <Arrow dir="right" /></a>
+      <a class="btn btn--ghost" href={site.links.calendar}>Book a session <Arrow /></a>
+    </div>
+  </Section>
+
+  <!-- Toolkit -->
+  <Section num="05" label="Toolkit" title="What I reach for.">
+    <dl class="skills">
+      {skills.map((group) => (
+        <div class="skills__row reveal">
+          <dt>{group.group}</dt>
+          <dd><ul class="chips">{group.items.map((item) => <li class="chip">{item}</li>)}</ul></dd>
+        </div>
+      ))}
+    </dl>
+  </Section>
+
+  <!-- Background -->
+  <Section num="06" label="Background" title="Education and recognition.">
+    <div class="cols">
+      <div class="reveal">
+        <p class="label">Recognition</p>
+        <ul class="facts">
+          {recognition.map((r) => (
+            <li><strong>{r.title}</strong><span class="muted">{r.year} · {r.detail}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="reveal">
+        <p class="label">Education</p>
+        <ul class="facts">
+          {education.map((e) => (
+            <li><strong>{e.degree}</strong><span class="muted">{e.school} · {e.years}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="reveal">
+        <p class="label">Certifications</p>
+        <ul class="facts">
+          {certifications.map((c) => (
+            <li><strong>{c.name}</strong><span class="muted">{c.issuer} · {c.year}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Writing and life -->
+  <Section num="07" label="Beyond the day job" title={audience.heading}>
+    <div class="audience reveal">
+      <p class="lede">{audience.body}</p>
+      <dl class="audience__stats">
+        {audience.stats.map((s) => (
+          <div><dt class="stat__value">{s.value}</dt><dd class="stat__label">{s.label}</dd></div>
+        ))}
+      </dl>
+      <div class="actions">
+        <a class="btn btn--ghost" href={site.links.linkedin}>Follow on LinkedIn <Arrow /></a>
+        <a class="btn btn--ghost" href={site.links.youtube}>YouTube <Arrow /></a>
+      </div>
+    </div>
+
+    {posts.length > 0 && (
+      <ul class="posts">
+        {posts.map((post) => (
+          <li class="reveal">
+            <a href={post.data.external ?? `/writing/${post.id}/`}>
+              <span class="label">{longDate(post.data.date)}</span>
+              <span class="posts__title">{post.data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <ul class="beyond">
+      {beyond.map((item) => (
+        <li class="reveal">
+          <h3 class="display h3">{item.title}</h3>
+          <p class="muted">{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <!-- Contact -->
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <p class="label reveal">Contact</p>
+      <h2 class="display contact__title reveal">Have agents to build, or a team to <em>teach</em>?</h2>
+      <div class="actions reveal">
+        <a class="btn btn--solid" href={site.links.calendar}>Book a call <Arrow /></a>
+        <a class="btn btn--ghost" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="btn btn--ghost" href={site.links.linkedin}>LinkedIn <Arrow /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.1rem; }
+
+  /* Hero */
+  .hero { padding-top: clamp(3rem, 7vw, 6rem); }
+  .hero__text { display: grid; gap: 1.6rem; justify-items: start; }
+  .hero__text .actions { margin-top: 0.75rem; }
+  /* Headline with the circular headshot to its right, at every screen size. */
+  .hero__head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: clamp(1rem, 4vw, 4rem); width: 100%;
+  }
+  .hero__head :global(.hero__photo) {
+    width: clamp(5.5rem, 21vw, 17rem); height: auto; aspect-ratio: 1; object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .now {
+    display: grid; gap: 0.6rem 2rem; margin-top: clamp(3rem, 6vw, 5rem); padding-block: 1.4rem;
+    border-top: 1px solid var(--line);
+  }
+  .now ul { display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; font-size: 0.98rem; }
+  .now li { display: flex; align-items: baseline; gap: 0.6rem; }
+  .now li::before { content: ''; flex: none; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: var(--muted); translate: 0 -0.2em; }
+  @media (min-width: 62rem) { .now { grid-template-columns: minmax(0, 1fr) minmax(0, 11fr); align-items: baseline; } }
+
+  /* What I do */
+  .modes { display: grid; gap: 1.25rem; }
+  .mode {
+    display: flex; flex-direction: column; gap: 1.1rem; align-items: flex-start;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--radius-lg); background: var(--surface);
+  }
+  .mode__title { font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1; }
+  .mode__summary { color: var(--muted); max-width: 30em; }
+  .mode__points { width: 100%; counter-reset: point; margin-bottom: 0.4rem; }
+  .mode__points li {
+    counter-increment: point; display: grid; grid-template-columns: 2.2rem 1fr; padding-block: 0.7rem;
+    border-top: 1px solid var(--line); font-size: 0.98rem;
+  }
+  .mode__points li::before { content: counter(point, decimal-leading-zero); font-size: 0.78rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); padding-top: 0.2em; }
+  @media (min-width: 48rem) { .modes { grid-template-columns: 1fr 1fr; } }
+
+  /* Work */
+  .work { display: grid; gap: 1.25rem; }
+  .work__grid { display: grid; gap: 1.25rem; }
+  .more { margin-top: 0.75rem; }
+  @media (min-width: 48rem) { .work__grid { grid-template-columns: 1fr 1fr; } }
+
+  /* Experience */
+  .role { display: grid; gap: 0.6rem 2rem; padding-block: 2rem; border-top: 1px solid var(--line); }
+  .role:last-child { padding-bottom: 0; }
+  .role__title { font-size: 1.3rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.025em; }
+  .role__org { margin-top: 0.2rem; font-weight: 500; }
+  .role__org .muted { font-weight: 400; }
+  .role__summary { margin-top: 0.9rem; color: var(--muted); max-width: 44em; }
+  .role__list { margin-top: 1rem; display: grid; gap: 0.6rem; max-width: 46em; }
+  .role__list li { position: relative; padding-left: 1.3rem; font-size: 0.98rem; line-height: 1.55; }
+  .role__list li::before { content: ''; position: absolute; left: 0.1rem; top: 0.62em; width: 0.3rem; height: 0.3rem; border-radius: 50%; background: var(--muted); }
+  .role details { margin-top: 0.9rem; }
+  .role details .role__list { margin-top: 0.6rem; }
+  .role summary {
+    display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none;
+    font-size: 0.9rem; font-weight: 500; color: var(--accent-ink);
+  }
+  .role summary::-webkit-details-marker { display: none; }
+  .role summary::before { content: '+'; font-size: 1.05rem; line-height: 1; }
+  .role details[open] summary::before { content: '–'; }
+  .role .chips { margin-top: 1.25rem; }
+  @media (min-width: 48rem) {
+    .role { grid-template-columns: 11rem minmax(0, 1fr); }
+    .role__when { padding-top: 0.45rem; }
+  }
+
+  /* Teaching */
+  .teach__lede { margin-top: 1.25rem; }
+  .teach__stats { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .formats { display: grid; gap: 0 2.5rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+  .format { padding-block: 1.6rem; border-top: 1px solid var(--line); display: grid; gap: 0.6rem; align-content: start; }
+  .format .muted { font-size: 0.95rem; }
+  #teaching .actions { margin-top: 2.5rem; }
+  @media (min-width: 48rem) { .formats { grid-template-columns: 1fr 1fr; } }
+
+  /* Toolkit */
+  .skills__row { display: grid; gap: 0.8rem 2rem; padding-block: 1.4rem; border-top: 1px solid var(--line); }
+  .skills dt { font-weight: 600; }
+  .skills .chip { font-size: 0.84rem; padding: 0.38rem 0.8rem; color: var(--ink); }
+  @media (min-width: 48rem) { .skills__row { grid-template-columns: 11rem minmax(0, 1fr); align-items: baseline; } }
+
+  /* Background */
+  .cols { display: grid; gap: 2.5rem; }
+  .facts { margin-top: 1rem; }
+  .facts li { display: grid; gap: 0.25rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+  .facts strong { font-weight: 600; line-height: 1.35; }
+  .facts .muted { font-size: 0.92rem; line-height: 1.45; }
+  @media (min-width: 52rem) { .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Beyond */
+  .audience { display: grid; gap: 1.75rem; }
+  .audience__stats { display: flex; flex-wrap: wrap; gap: 1.5rem 3.5rem; }
+  .posts { margin-top: 3rem; }
+  .posts a { display: grid; gap: 0.3rem; padding-block: 1.1rem; border-top: 1px solid var(--line); }
+  .posts__title { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
+  .posts a:hover .posts__title { color: var(--accent-ink); }
+  .beyond { display: grid; gap: 0 2.5rem; margin-top: clamp(3rem, 6vw, 4.5rem); }
+  .beyond li { display: grid; gap: 0.6rem; align-content: start; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+  .beyond .muted { font-size: 0.96rem; }
+  @media (min-width: 52rem) { .beyond { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Contact */
+  .contact { padding-block: var(--section); border-top: 1px solid var(--line); }
+  .contact__title { font-size: clamp(2.4rem, 6vw, 4.5rem); margin-top: 1.25rem; max-width: 14em; }
+  .contact .actions { margin-top: 2.5rem; }
+</style>

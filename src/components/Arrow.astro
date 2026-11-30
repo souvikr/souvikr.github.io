@@ -1,0 +1,11 @@
+---
+/** Small arrow used in links and buttons. `dir` is "up-right" (default) or "right". */
+interface Props { dir?: 'up-right' | 'right' | 'left' }
+const { dir = 'up-right' } = Astro.props;
+const paths = {
+  'up-right': 'M5 15 15 5M7 5h8v8',
+  right: 'M3 10h14M11 4l6 6-6 6',
+  left: 'M17 10H3M9 4l-6 6 6 6',
+};
+---
+<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[dir]} /></svg>

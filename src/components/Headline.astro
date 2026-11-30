@@ -1,0 +1,7 @@
+---
+/** Renders a headline made of parts; parts with `em: true` are set in italic accent. */
+interface Part { text: string; em?: boolean }
+interface Props { parts: readonly Part[]; as?: 'h1' | 'h2'; class?: string }
+const { parts, as: Tag = 'h1', class: className = '' } = Astro.props;
+---
+<Tag class:list={['display', className]}>{parts.map((p) => (p.em ? <em>{p.text}</em> : p.text))}</Tag>

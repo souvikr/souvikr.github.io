@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Headline from '../components/Headline.astro';
+import Section from '../components/Section.astro';
+import Arrow from '../components/Arrow.astro';
+import { site } from '../data/site';
+import { teaching, formats, principles, teachingTimeline } from '../data/teaching';
+---
+<Base
+  title="Teaching"
+  description="AI workshops and team training by Souvik Roy: two-day workshops for business professionals, agentic coding sessions for engineering teams and an open course on LoRA fine-tuning."
+>
+  <PageHeader label="Teaching · Workshops and training" lede={teaching.lede}>
+    <Headline slot="title" parts={teaching.headline} class="h1" />
+    <div class="actions reveal">
+      <a class="btn btn--solid" href={site.links.calendar}>Book a session <Arrow /></a>
+      <a class="btn btn--ghost" href={`mailto:${site.email}?subject=Workshop%20enquiry`}>Email me</a>
+    </div>
+    <dl class="stats stats--four top-stats">
+      {teaching.stats.map((s, i) => (
+        <div class="stat reveal" style={`--delay:${i * 70}ms`}>
+          <dt class="stat__value">{s.value}</dt>
+          <dd class="stat__label">{s.label}</dd>
+        </div>
+      ))}
+    </dl>
+  </PageHeader>
+
+  <Section num="01" label="Formats" title="Four ways to work together.">
+    <ol class="formats">
+      {formats.map((f) => (
+        <li class="format reveal">
+          <div class="format__head">
+            <p class="label">{f.format}</p>
+            <h3 class="display h3">{f.title}</h3>
+            <p class="muted for">For: {f.audience}</p>
+          </div>
+          <div class="format__body">
+            <p>{f.body}</p>
+            {f.topics && <ul class="chips">{f.topics.map((t) => <li class="chip">{t}</li>)}</ul>}
+            <p class="proof"><span class="label">Track record</span>{f.proof}</p>
+            {f.link && <a class="link" href={f.link.href}>{f.link.label}</a>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section num="02" label="Approach" band title="What every session has in common.">
+    <ul class="principles">
+      {principles.map((p) => (
+        <li class="reveal">
+          <h3 class="display h3">{p.title}</h3>
+          <p class="muted">{p.body}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section num="03" label="History" title="Teaching since 2018.">
+    <ol class="timeline">
+      {teachingTimeline.map((t) => (
+        <li class="reveal">
+          <p class="label">{t.years}</p>
+          <div>
+            <h3>{t.title}</h3>
+            <p class="muted">{t.detail}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <section class="cta">
+    <div class="wrap">
+      <h2 class="display cta__title reveal">Tell me who is in the room. I will bring the <em>session</em>.</h2>
+      <div class="actions reveal">
+        <a class="btn btn--solid" href={site.links.calendar}>Book a call <Arrow /></a>
+        <a class="btn btn--ghost" href={site.links.linkedin}>Message on LinkedIn <Arrow /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+  .top-stats { margin-top: clamp(3rem, 6vw, 5rem); }
+
+  .format { display: grid; gap: 1.25rem 2.5rem; padding-block: 2.25rem; border-top: 1px solid var(--line); }
+  .format__head { display: grid; gap: 0.6rem; align-content: start; }
+  .for { font-size: 0.94rem; }
+  .format__body { display: grid; gap: 1.1rem; align-content: start; justify-items: start; max-width: 40em; }
+  .proof { display: grid; gap: 0.4rem; padding: 1rem 1.2rem; border-radius: var(--radius); background: var(--accent-wash); font-size: 0.96rem; }
+  .proof .label { color: var(--accent-ink); }
+  @media (min-width: 52rem) { .format { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+  .principles { display: grid; gap: 0 2.5rem; }
+  .principles li { display: grid; gap: 0.7rem; align-content: start; padding-block: 1.6rem; border-top: 1px solid var(--line); }
+  @media (min-width: 52rem) { .principles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .timeline li { display: grid; gap: 0.3rem 2rem; padding-block: 1.3rem; border-top: 1px solid var(--line); }
+  .timeline h3 { font-size: 1.1rem; font-weight: 600; }
+  @media (min-width: 48rem) {
+    .timeline li { grid-template-columns: 11rem minmax(0, 1fr); align-items: baseline; }
+  }
+
+  .cta { padding-block: var(--section); border-top: 1px solid var(--line); }
+  .cta__title { font-size: clamp(2.2rem, 5.4vw, 4rem); max-width: 16em; }
+</style>
